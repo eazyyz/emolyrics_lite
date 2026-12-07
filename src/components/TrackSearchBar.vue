@@ -1,13 +1,27 @@
 <script setup>
 import { Search } from '@lucide/vue'
+
+defineProps({
+  home: Boolean,
+})
 </script>
 
 <template>
-  <div class="search-toolbar" role="search" aria-label="Поиск музыки">
-    <label class="search-field">
-      <Search :size="17" aria-hidden="true" />
+  <div
+    class="grid min-h-[60px] place-items-center px-4 max-[769px]:px-3.5"
+    :class="home ? 'bg-[#0b0717]/40' : 'bg-black'"
+    role="search"
+    aria-label="Поиск музыки"
+  >
+    <label
+      class="flex h-10 w-full max-w-[520px] items-center gap-2.5 rounded-xl border
+             border-(--control-border-disabled) px-3.5 text-muted"
+      :class="home ? 'bg-white/6' : 'bg-surface'"
+    >
+      <Search :size="17" class="shrink-0" aria-hidden="true" />
       <input
         type="search"
+        class="w-full min-w-0 placeholder:text-muted"
         aria-label="Поиск трека или исполнителя"
         placeholder="Поиск трека или исполнителя..."
         title="Поиск пока недоступен"
@@ -16,42 +30,3 @@ import { Search } from '@lucide/vue'
     </label>
   </div>
 </template>
-
-<style scoped>
-.search-toolbar {
-  display: grid;
-  place-items: center;
-  min-height: 60px;
-  padding-inline: var(--content-gutter);
-  background: rgba(11, 7, 23, 0.4);
-  backdrop-filter: blur(16px);
-}
-
-.search-field {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  max-width: 520px;
-  height: 40px;
-  padding-inline: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.search-field svg {
-  flex-shrink: 0;
-}
-
-.search-field input {
-  width: 100%;
-  min-width: 0;
-  color: var(--text-primary);
-}
-
-.search-field input::placeholder {
-  color: var(--text-secondary);
-}
-</style>

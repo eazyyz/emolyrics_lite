@@ -9,20 +9,14 @@
 }
 
 .listening-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
-  margin-bottom: 32px;
+  @apply mb-8 grid grid-cols-2 gap-[22px];
 }
 
 .listening-card {
   --card-accent: 109 48 255;
   --card-title-end: #c5aaff;
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  padding: 24px;
-  border: 1px solid rgb(var(--card-accent) / 22%);
+  @apply flex items-center gap-[22px] p-6;
+  border: 1px solid var(--control-border);
   border-radius: 24px;
   background: rgb(var(--card-accent) / 8%);
   color: var(--text-primary);
@@ -34,16 +28,12 @@
 }
 
 .listening-card:hover {
-  border-color: rgb(var(--card-accent) / 45%);
+  border-color: var(--control-border-hover);
   background: rgb(var(--card-accent) / 15%);
 }
 
 .listening-icon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 68px;
-  height: 68px;
+  @apply grid size-[68px] shrink-0 place-items-center;
   border: 1px solid rgb(var(--card-accent) / 25%);
   border-radius: 18px;
   background: rgb(var(--card-accent) / 12%);
@@ -72,9 +62,7 @@
 }
 
 .listening-arrow {
-  flex-shrink: 0;
-  margin-left: auto;
-  opacity: 0.4;
+  @apply ml-auto shrink-0 opacity-40;
 }
 
 .library-section h2 {
