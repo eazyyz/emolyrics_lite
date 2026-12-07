@@ -3,6 +3,7 @@ defineProps({
   title: { type: String, required: true },
   label: { type: String, required: true },
   description: { type: String, required: true },
+  coverClass: { type: String, default: '' },
   stackOnMobile: Boolean,
 })
 </script>
@@ -15,7 +16,7 @@ defineProps({
     <div
       class="grid size-[150px] shrink-0 place-items-center rounded-[18px] border border-white/15
              max-[769px]:size-[100px] max-[769px]:rounded-[14px] max-[769px]:[&>svg]:size-[38px]"
-      :class="{ 'max-[481px]:size-20 max-[481px]:rounded-xl': !stackOnMobile }"
+      :class="[coverClass, { 'max-[481px]:size-20 max-[481px]:rounded-xl': !stackOnMobile }]"
       aria-hidden="true"
     >
       <slot name="icon" />

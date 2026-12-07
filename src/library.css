@@ -5,3 +5,13 @@
 .library-section .library-empty-icon {
   @apply mb-[18px];
 }
+
+@media (min-width: 769px) {
+  .library-section .library-empty {
+    @apply py-3.5;
+  }
+
+  .library-section .library-empty-icon {
+    @apply mb-0;
+  }
+}

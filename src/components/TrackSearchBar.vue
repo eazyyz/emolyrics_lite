@@ -1,31 +1,28 @@
 <script setup>
+import { useTemplateRef } from 'vue'
 import { Search } from '@lucide/vue'
-
-defineProps({
-  home: Boolean,
-})
+const searchInput = useTemplateRef('searchInput')
+defineExpose({ focus: () => searchInput.value?.focus() })
 </script>
 
 <template>
   <div
-    class="grid min-h-[60px] place-items-center px-4 max-[769px]:px-3.5"
-    :class="home ? 'bg-[#0b0717]/40' : 'bg-black'"
+    class="grid place-items-center py-2.5 max-[769px]:pt-4 max-[769px]:pb-3"
     role="search"
     aria-label="Поиск музыки"
   >
     <label
-      class="flex h-10 w-full max-w-[520px] items-center gap-2.5 rounded-xl border
-             border-(--control-border-disabled) px-3.5 text-muted"
-      :class="home ? 'bg-white/6' : 'bg-surface'"
+      class="flex h-10 w-1/2 max-w-[720px] min-w-0 items-center gap-2.5 rounded-full
+             border border-[#3d3d42] bg-[#1f1f1f] px-4 text-muted hover:bg-[#2d2d32]
+             focus-within:border-[#a78bfa] motion-safe:transition-colors"
     >
       <Search :size="17" class="shrink-0" aria-hidden="true" />
       <input
+        ref="searchInput"
         type="search"
-        class="w-full min-w-0 placeholder:text-muted"
-        aria-label="Поиск трека или исполнителя"
-        placeholder="Поиск трека или исполнителя..."
-        title="Поиск пока недоступен"
-        disabled
+        class="w-full min-w-0 appearance-none border-0 bg-transparent placeholder:text-muted focus-visible:outline-none!"
+        aria-label="Поиск по треку, исполнителю или тексту песни"
+        placeholder="Трек, исполнитель или текст песни..."
       />
     </label>
   </div>

@@ -4,6 +4,7 @@
 
 @theme {
   --font-sans: "Play", sans-serif;
+  --color-content: #121212;
   --color-surface: #141414;
   --color-muted: #a6a6a6;
   --color-divider: #353535;
@@ -39,12 +40,26 @@ body {
     border-color: var(--control-border);
   }
 
+  .search-field {
+    @apply border bg-black;
+    border-color: var(--control-border);
+  }
+
   .control-action {
     @apply inline-flex min-h-10 max-w-full items-center justify-center gap-2 rounded-xl border bg-neutral-800 px-3 py-2 text-center font-bold text-white;
     border-color: var(--control-border);
   }
 
-  .control-action:enabled {
+  .playlist-dialog {
+    @apply m-auto max-h-[calc(100dvh-2rem)] w-[min(440px,calc(100%-2rem))] overflow-auto
+           rounded-2xl border border-divider bg-surface p-6 text-white backdrop:bg-black/70;
+  }
+
+  .library-action {
+    @apply rounded-full px-[26px] py-2.5 text-[15px];
+  }
+
+  .control-action:not(:disabled) {
     @apply cursor-pointer;
   }
 
@@ -53,10 +68,24 @@ body {
     border-color: var(--control-border-hover);
   }
 
-  .control-field:disabled,
+  .control-field:not(.search-field):disabled,
   .control-action:disabled {
     @apply bg-neutral-950 text-neutral-500 placeholder:text-neutral-500;
     border-color: var(--control-border-disabled);
+  }
+
+  @media (min-width: 769px) {
+    .control-action {
+      @apply border-white bg-white text-black;
+    }
+
+    .control-action:not(:disabled):hover {
+      @apply border-neutral-200 bg-neutral-200;
+    }
+
+    .control-action:disabled {
+      @apply cursor-not-allowed border-transparent bg-[#7a7a7a] text-black;
+    }
   }
 }
 

@@ -1,7 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Play, Shuffle } from '@lucide/vue'
-import { RouterLink } from 'vue-router'
 import FavoriteTrackTable from '../components/FavoriteTrackTable.vue'
 import HeartIcon from '../components/HeartIcon.vue'
 import LibraryEmptyState from '../components/LibraryEmptyState.vue'
@@ -11,6 +10,8 @@ const props = defineProps({
   tracks: { type: Array, default: () => [] },
   playTracks: { type: Function, default: undefined },
 })
+
+defineEmits(['focus-search'])
 
 const query = ref('')
 const visibleTracks = computed(() => {
@@ -29,6 +30,7 @@ const visibleTracks = computed(() => {
       title="Любимые треки"
       label="Плейлист"
       description="Ваша персональная коллекция"
+      cover-class="min-[769px]:border-0 min-[769px]:bg-[linear-gradient(135deg,#450af5,#8b5cf6,#ec4899)]"
       stack-on-mobile
     >
       <template #icon><HeartIcon :size="54" /></template>
@@ -41,14 +43,15 @@ const visibleTracks = computed(() => {
     >
       <template #icon><HeartIcon :size="48" /></template>
       <template #actions>
-        <RouterLink :to="{ name: 'listen' }" class="control-action">Найти музыку</RouterLink>
+        <button type="button" class="control-action library-action border-white bg-white text-black"
+                @click="$emit('focus-search')">Найти музыку</button>
       </template>
     </LibraryEmptyState>
 
     <section v-else class="@container" aria-label="Коллекция треков">
       <div class="mb-4 flex flex-wrap items-center gap-2">
         <button
-          type="button" class="control-action size-10 rounded-full p-0 enabled:bg-white enabled:text-black"
+          type="button" class="control-action size-10 rounded-full p-0 max-[769px]:enabled:bg-white max-[769px]:enabled:text-black"
           aria-label="Воспроизвести всё" :disabled="!playTracks || !visibleTracks.length"
           @click="playTracks(visibleTracks, { shuffle: false })"
         >
@@ -62,8 +65,8 @@ const visibleTracks = computed(() => {
           <Shuffle :size="18" aria-hidden="true" />
         </button>
         <input
-          v-model="query" type="search" class="control-field flex-[1_1_210px] bg-surface text-sm"
-          aria-label="Поиск по любимым трекам" placeholder="Поиск по названию или исполнителю"
+          v-model="query" type="search" class="control-field search-field flex-[1_1_210px] text-sm"
+          aria-label="Поиск по любимым трекам" placeholder="Поиск по названию…"
         />
       </div>
       <FavoriteTrackTable v-if="visibleTracks.length" :tracks="visibleTracks" />

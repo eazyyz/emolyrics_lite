@@ -6,8 +6,9 @@ import ListeningSearchPanel from '../components/ListeningSearchPanel.vue'
   <ListeningSearchPanel
     title="Слушать сейчас"
     description="Поиск трека и текста песни"
-    field-label="Название трека или имя исполнителя"
-    placeholder="Название песни или исполнитель..."
+    field-label="Поиск трека"
+    placeholder="Название трека…"
     action="Слушать песню"
+    centered-card
   />
 </template>

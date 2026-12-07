@@ -46,7 +46,8 @@
   filter: brightness(0) invert(1);
 }
 
-.listening-card-text h2 {
+.listening-card-title {
+  display: block;
   margin-bottom: 6px;
   background: linear-gradient(135deg, #fff, var(--card-title-end));
   background-clip: text;
@@ -55,7 +56,8 @@
   font-weight: 700;
 }
 
-.listening-card-text p {
+.listening-card-description {
+  display: block;
   color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.35;
@@ -87,7 +89,7 @@
     height: 60px;
   }
 
-  .listening-card-text h2 {
+  .listening-card-title {
     font-size: 18px;
   }
 }
@@ -103,5 +105,31 @@
   .listening-card {
     gap: 12px;
     padding: 16px;
+  }
+}
+
+@media (min-width: 769px) {
+  .listening-actions {
+    @apply auto-rows-fr;
+  }
+
+  .listening-card {
+    @apply min-h-32;
+    border-color: rgb(var(--card-accent) / 49%);
+    background: rgb(var(--card-accent) / 16%);
+  }
+
+  .listening-card:hover {
+    border-color: var(--control-border-hover);
+    background: rgb(var(--card-accent) / 23%);
+  }
+
+  .listening-icon {
+    border-color: rgb(var(--card-accent) / 40%);
+    background: rgb(var(--card-accent) / 22%);
+  }
+
+  .listening-arrow {
+    @apply opacity-65;
   }
 }
