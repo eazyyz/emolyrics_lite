@@ -34,7 +34,7 @@ function clearImportQuery() {
       title="Любимые плейлисты"
       label="Коллекция"
       description="Ваша персональная витрина плейлистов и альбомов"
-      cover-class="min-[769px]:border-0 min-[769px]:bg-[linear-gradient(135deg,#1e3a8a,#3b82f6,#6d30ff)]"
+      cover-class="desktop:border-0 desktop:bg-[linear-gradient(135deg,#1e3a8a,#3b82f6,#6d30ff)]"
     >
       <template #icon><Disc :size="54" :stroke-width="1.8" /></template>
     </LibraryPageHeader>
@@ -70,7 +70,7 @@ function clearImportQuery() {
       <p class="mt-3 text-sm text-muted">Сохранение станет доступно после подключения аккаунта.</p>
 
       <div class="mt-5 flex flex-wrap justify-end gap-2">
-        <button type="button" class="control-action max-[769px]:bg-surface min-[769px]:font-normal" @click="createDialog.close()">
+        <button type="button" class="control-action max-desktop:bg-surface desktop:font-normal" @click="createDialog.close()">
           Отмена
         </button>
         <button type="button" class="control-action" disabled>Создать</button>
