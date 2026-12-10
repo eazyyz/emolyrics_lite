@@ -11,5 +11,6 @@ export const router = createRouter({
     { path: '/player/:trackId?', name: 'player', component: PlayerView },
     { path: '/favorites', name: 'favorites', component: FavoritesView },
     { path: '/playlists', name: 'playlists', component: PlaylistsView },
+    { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },
   ],
 })
