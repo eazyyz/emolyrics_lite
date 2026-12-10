@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { Disc, ListMusic } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
-import { playerLocation } from '../features/player/queue.js'
+import { playerLocation } from '../stores/player.js'
 import { artworkTint } from '../utils/artworkTint.js'
 import { formatTrackTime } from '../utils/formatTrackTime.js'
 import HeartIcon from './HeartIcon.vue'

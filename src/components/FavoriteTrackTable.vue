@@ -1,6 +1,6 @@
 <script setup>
-import { useFavoriteTracks } from '../composables/useFavoriteTracks.js'
-import { playerLocation } from '../features/player/queue.js'
+import { useFavoritesStore } from '../stores/favorites.js'
+import { playerLocation } from '../stores/player.js'
 import { isCatalogTrackId } from '../services/catalog.js'
 import TrackTable from './TrackTable.vue'
 
@@ -10,7 +10,8 @@ defineProps({
 })
 
 const emit = defineEmits(['favorite-toggle', 'open-track', 'sort-change'])
-const { isFavorite, toggleFavorite } = useFavoriteTracks()
+const favoritesStore = useFavoritesStore()
+const { isFavorite, toggleFavorite } = favoritesStore
 
 function toggleTrack({ track, hadFocus }) {
   toggleFavorite(track)

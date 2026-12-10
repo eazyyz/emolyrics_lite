@@ -24,9 +24,10 @@ const props = defineProps({
 
 const emit = defineEmits(['favorite-toggle', 'open-track', 'sort-change'])
 const dateFormat = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'short' })
+// Use mobile-first breakpoints: Tailwind v4 sorts px (`desktop`) before rem (`lg`), so `max-lg:` would override `max-desktop:`.
 const gridColumns = computed(() => props.showDate
-  ? 'grid-cols-[38px_minmax(0,1fr)_140px_90px_70px_44px] max-lg:grid-cols-[38px_minmax(0,1fr)_90px_70px_44px] max-desktop:grid-cols-[minmax(0,1fr)_52px_44px]'
-  : 'grid-cols-[38px_minmax(0,1fr)_90px_70px_44px] max-desktop:grid-cols-[minmax(0,1fr)_52px_44px]')
+  ? 'grid-cols-[minmax(0,1fr)_52px_44px] desktop:grid-cols-[38px_minmax(0,1fr)_90px_70px_44px] lg:grid-cols-[38px_minmax(0,1fr)_140px_90px_70px_44px]'
+  : 'grid-cols-[minmax(0,1fr)_52px_44px] desktop:grid-cols-[38px_minmax(0,1fr)_90px_70px_44px]')
 
 function columnAriaSort(key) {
   if (!props.sortable) return undefined
@@ -64,7 +65,7 @@ function useFallbackArtwork(event) {
         :class="gridColumns"
         role="row"
       >
-        <div class="flex min-h-8 items-center justify-center text-center max-desktop:hidden" role="columnheader">#</div>
+        <div class="hidden min-h-8 items-center justify-center text-center desktop:flex" role="columnheader">#</div>
         <div class="flex min-h-8 items-center" role="columnheader" :aria-sort="columnAriaSort('title')">
           <TrackSortHeader
             v-if="sortable"
@@ -74,7 +75,7 @@ function useFallbackArtwork(event) {
           />
           <template v-else>Название</template>
         </div>
-        <div v-if="showDate" class="flex min-h-8 items-center justify-center text-center max-lg:hidden"
+        <div v-if="showDate" class="hidden min-h-8 items-center justify-center text-center lg:flex"
              role="columnheader" :aria-sort="columnAriaSort('date')">
           <TrackSortHeader
             v-if="sortable"
@@ -84,7 +85,7 @@ function useFallbackArtwork(event) {
           />
           <template v-else>{{ dateLabel }}</template>
         </div>
-        <div class="flex min-h-8 items-center justify-center text-center max-desktop:hidden" role="columnheader">Текст</div>
+        <div class="hidden min-h-8 items-center justify-center text-center desktop:flex" role="columnheader">Текст</div>
         <div class="flex min-h-8 items-center justify-center text-center" role="columnheader" title="Длительность"
              :aria-sort="columnAriaSort('duration')">
           <TrackSortHeader
@@ -113,7 +114,7 @@ function useFallbackArtwork(event) {
         :class="gridColumns"
         role="row"
       >
-        <div class="flex items-center justify-center text-center max-desktop:hidden" role="cell">
+        <div class="hidden items-center justify-center text-center desktop:flex" role="cell">
           <span class="text-[13px] font-semibold text-white/45 tabular-nums group-hover:text-white/85 motion-safe:transition-colors">
             {{ index + 1 }}
           </span>
@@ -140,10 +141,10 @@ function useFallbackArtwork(event) {
             <p class="mt-0.5 truncate text-[13px] text-white/60" :title="track.artist">{{ track.artist }}</p>
           </div>
         </div>
-        <div v-if="showDate" class="truncate text-center text-xs font-medium text-white/50 max-lg:hidden" role="cell">
+        <div v-if="showDate" class="hidden truncate text-center text-xs font-medium text-white/50 lg:block" role="cell">
           {{ formatDate(getTrackDate(track, index, dateField)) }}
         </div>
-        <div class="flex items-center justify-center text-center max-desktop:hidden" role="cell">
+        <div class="hidden items-center justify-center text-center desktop:flex" role="cell">
           <LyricsFormatBadge
             v-if="['richsync', 'lrc', 'plain'].includes(track.syncType)"
             :format="track.syncType"

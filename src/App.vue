@@ -1,15 +1,22 @@
 <script setup>
-import { ref, useTemplateRef, watch } from 'vue'
+import { onMounted, ref, useTemplateRef, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import AppNavigation from './components/AppNavigation.vue'
+import AuthDialog from './components/AuthDialog.vue'
 import PageHistoryNavigation from './components/PageHistoryNavigation.vue'
 import TrackSearchBar from './components/TrackSearchBar.vue'
+import { useAuthStore } from './stores/auth.js'
 import PlayerView from './views/PlayerView.vue'
 
 const route = useRoute()
 const main = ref(null)
 const searchBar = useTemplateRef('searchBar')
 const activeTrackId = ref(null)
+const authStore = useAuthStore()
+
+onMounted(() => {
+  authStore.restoreSession()
+})
 
 watch(() => route.path, () => main.value?.scrollTo(0, 0))
 watch(() => [route.name, route.params.trackId], ([name, id]) => {
@@ -48,5 +55,7 @@ function openSearch() {
                                     max-desktop:has-[.player-bar]:mb-2"></div>
       </div>
     </div>
+
+    <AuthDialog />
   </div>
 </template>

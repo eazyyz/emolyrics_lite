@@ -3,16 +3,17 @@ import { computed, nextTick, onBeforeUnmount, ref, shallowRef, toRef, useTemplat
 import { useRouter } from 'vue-router'
 import BraccatoLyrics from '../components/BraccatoLyrics.vue'
 import PlaybackControls from '../components/PlaybackControls.vue'
+import PlayerLoader from '../components/PlayerLoader.vue'
 import LyricsSourcePicker from '../components/LyricsSourcePicker.vue'
 import RequestState from '../components/RequestState.vue'
 import YouTubeVideo from '../components/YouTubeVideo.vue'
-import { useFavoriteTracks } from '../composables/useFavoriteTracks.js'
 import { lyricsFormatLabels, lyricsSourceLabels, readLyricsChoice, useLyricsVariants, writeLyricsChoice } from '../composables/useLyricsVariants.js'
 import { useRequest } from '../composables/useRequest.js'
-import { playbackQueue, playerLocation } from '../features/player/queue.js'
 import { isCatalogTrackId, lookupTrack } from '../services/catalog.js'
 import { fetchLyrics } from '../services/playerApi.js'
 import { findYouTubeVideo } from '../services/youtube.js'
+import { useFavoritesStore } from '../stores/favorites.js'
+import { playerLocation, usePlayerStore } from '../stores/player.js'
 import { DEFAULT_BRACCATO_CONFIG } from '../utils/braccatoSettings.js'
 import { createPlaybackSeek } from '../utils/playbackSeek.js'
 import { bestPreparedLyrics, prepareLyrics } from '../utils/prepareLyrics.js'
@@ -23,17 +24,18 @@ const props = defineProps({
 })
 const emit = defineEmits(['focus-search', 'select-track'])
 const router = useRouter()
-const favorites = useFavoriteTracks()
+const favorites = useFavoritesStore()
+const playerStore = usePlayerStore()
 const trackId = toRef(props, 'trackId')
-const queueIndex = computed(() => playbackQueue.value.findIndex(item => item.id === trackId.value))
-const previousTrack = computed(() => queueIndex.value > 0 ? playbackQueue.value[queueIndex.value - 1] : null)
-const nextTrack = computed(() => queueIndex.value >= 0 ? playbackQueue.value[queueIndex.value + 1] : null)
-const queuedTrack = computed(() => playbackQueue.value[queueIndex.value])
+const queueIndex = computed(() => playerStore.queue.findIndex(item => item.id === trackId.value))
+const previousTrack = computed(() => queueIndex.value > 0 ? playerStore.queue[queueIndex.value - 1] : null)
+const nextTrack = computed(() => queueIndex.value >= 0 ? playerStore.queue[queueIndex.value + 1] : null)
+const queuedTrack = computed(() => playerStore.queue[queueIndex.value])
 const { data: restoredTrack, loading: trackLoading, error: trackError, retry: retryTrack } = useRequest(
   () => queuedTrack.value ? '' : trackId.value,
   async (id, signal) => {
     if (!isCatalogTrackId(id)) return null
-    return favorites.tracks.value.find(item => item.id === id) ?? await lookupTrack(id, signal)
+    return favorites.tracks.find(item => item.id === id) ?? await lookupTrack(id, signal)
   },
   'Не удалось открыть трек.',
 )
@@ -258,6 +260,14 @@ onBeforeUnmount(() => clearTimeout(watchdog))
   <section class="mx-auto flex min-h-full w-[94%] max-w-[1100px] flex-col gap-5 max-desktop:w-full max-desktop:gap-3.5"
            aria-labelledby="lyrics-title">
     <RequestState :loading="trackLoading" :error="trackError" @retry="retryTrack">
+      <template #loading>
+        <div class="grid gap-3.5">
+          <div class="text-[20px] font-bold invisible select-none" aria-hidden="true">Текст песни</div>
+          <div class="flex min-h-[clamp(330px,56dvh,590px)] items-center justify-center max-desktop:min-h-[clamp(270px,47dvh,400px)]">
+            <PlayerLoader />
+          </div>
+        </div>
+      </template>
       <div v-if="!track"
            class="output-area relative grid min-h-[250px] flex-1 place-content-center gap-4 overflow-hidden
                   rounded-[30px] border border-white/6 bg-white/[0.025] px-[39px] py-6 text-center
@@ -273,6 +283,9 @@ onBeforeUnmount(() => clearTimeout(watchdog))
                       shadow-[inset_0_1px_1px_rgb(255_255_255/6%)]
                       max-desktop:min-h-[clamp(270px,47dvh,400px)] max-desktop:px-6">
             <RequestState :loading="waitingForLyrics" :error="textError" @retry="retryText">
+              <template #loading>
+                <PlayerLoader />
+              </template>
               <div v-if="lyrics.lines.length || lyrics.plain.length" ref="lyricsScroll"
                    class="no-scrollbar absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-contain
                           wrap-anywhere max-desktop:[--blyrics-padding-top:0.75rem]">
@@ -305,9 +318,13 @@ onBeforeUnmount(() => clearTimeout(watchdog))
 
         <section class="mx-auto grid w-[min(100%,680px)] gap-3" aria-label="Видео YouTube">
             <div class="grid aspect-video min-w-0 items-center overflow-hidden rounded-[18px] border
-                        border-divider bg-[#080808] [&>:not(.youtube-video)]:m-3">
+                        border-divider bg-[#080808] [&>:not(.youtube-video):not(.video-loader)]:m-3">
               <RequestState v-if="!videoId || embedError" :loading="mediaLoading"
-                            :error="embedError || mediaError || (!mediaLoading ? 'Подходящего видео YouTube пока нет.' : '')" @retry="retryVideo" />
+                            :error="embedError || mediaError || (!mediaLoading ? 'Подходящего видео YouTube пока нет.' : '')" @retry="retryVideo">
+                <template #loading>
+                  <PlayerLoader class="video-loader" compact />
+                </template>
+              </RequestState>
               <YouTubeVideo v-else :key="`${videoId}:${mediaVersion}`" ref="player" :id="videoId" :volume="volume"
                             @ready="onReady" @time="acceptTime" @duration="mediaDuration = $event"
                             @playing="onPlaying" @paused="onPaused" @buffering="buffering = true" @ended="onEnded"

@@ -1,14 +1,15 @@
 <script setup>
+import { storeToRefs } from 'pinia'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { Play, Search, Shuffle, X } from '@lucide/vue'
 import FavoriteTrackTable from '../components/FavoriteTrackTable.vue'
 import HeartIcon from '../components/HeartIcon.vue'
 import LibraryEmptyState from '../components/LibraryEmptyState.vue'
 import LibraryPageHeader from '../components/LibraryPageHeader.vue'
-import { useFavoriteTracks } from '../composables/useFavoriteTracks.js'
 import { useTrackSorting } from '../composables/useTrackSorting.js'
-import { playbackQueue } from '../features/player/queue.js'
 import { isCatalogTrackId } from '../services/catalog.js'
+import { useFavoritesStore } from '../stores/favorites.js'
+import { usePlayerStore } from '../stores/player.js'
 import { filterTracks } from '../utils/filterTracks.js'
 
 defineProps({
@@ -21,7 +22,9 @@ const query = ref('')
 const filterInput = useTemplateRef('filterInput')
 const findMusicButton = useTemplateRef('findMusicButton')
 const resetButton = useTemplateRef('resetButton')
-const { tracks } = useFavoriteTracks()
+const favoritesStore = useFavoritesStore()
+const playerStore = usePlayerStore()
+const { tracks } = storeToRefs(favoritesStore)
 const { sort, sortedTracks, toggleSort } = useTrackSorting(tracks, { dateField: 'timestamp' })
 const visibleTracks = computed(() => filterTracks(sortedTracks.value, query.value))
 
@@ -38,7 +41,7 @@ function resetFilter() {
 }
 
 function syncPlaybackQueue() {
-  playbackQueue.value = visibleTracks.value.filter(track => isCatalogTrackId(track.id))
+  playerStore.setQueue(visibleTracks.value.filter(track => isCatalogTrackId(track.id)))
 }
 
 async function afterFavoriteToggle(hadFocus) {

@@ -38,11 +38,6 @@
     border-color: var(--control-border);
   }
 
-  .search-field {
-    @apply border bg-black;
-    border-color: var(--control-border);
-  }
-
   .control-action {
     @apply inline-flex min-h-10 max-w-full items-center justify-center gap-2 rounded-xl border bg-neutral-800 px-3 py-2 text-center font-bold text-white;
     border-color: var(--control-border);
@@ -66,7 +61,7 @@
     border-color: var(--control-border-hover);
   }
 
-  .control-field:not(.search-field):disabled,
+  .control-field:disabled,
   .control-action:disabled {
     @apply bg-neutral-950 text-neutral-500 placeholder:text-neutral-500;
     border-color: var(--control-border-disabled);

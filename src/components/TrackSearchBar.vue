@@ -1,11 +1,11 @@
 <script setup>
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Disc, LoaderCircle, Search, X } from '@lucide/vue'
-import { useFavoriteTracks } from '../composables/useFavoriteTracks.js'
+import { Disc, Search, X } from '@lucide/vue'
 import { useRequest } from '../composables/useRequest.js'
-import { playbackQueue, playerLocation } from '../features/player/queue.js'
 import { searchTracks } from '../services/catalog.js'
+import { useFavoritesStore } from '../stores/favorites.js'
+import { playerLocation, usePlayerStore } from '../stores/player.js'
 import { formatTrackTime } from '../utils/formatTrackTime.js'
 import RequestState from './RequestState.vue'
 import HeartIcon from './HeartIcon.vue'
@@ -17,7 +17,9 @@ const searchInput = useTemplateRef('searchInput')
 const query = ref('')
 const open = ref(false)
 const active = ref(-1)
-const { isFavorite, toggleFavorite } = useFavoriteTracks()
+const favoritesStore = useFavoritesStore()
+const playerStore = usePlayerStore()
+const { isFavorite, toggleFavorite } = favoritesStore
 
 const term = computed(() => open.value && query.value.trim().length >= 2 ? query.value.trim() : '')
 const { data, loading, error, retry } = useRequest(term, async (value, signal) => {
@@ -37,6 +39,13 @@ const { data, loading, error, retry } = useRequest(term, async (value, signal) =
 }, 'Не удалось найти треки.')
 const suggestions = computed(() => data.value ?? [])
 const activeId = computed(() => active.value >= 0 ? `search-option-${active.value}` : undefined)
+const skeletonRows = [
+  { title: 'w-3/5', artist: 'w-2/5' },
+  { title: 'w-1/2', artist: 'w-1/3' },
+  { title: 'w-2/3', artist: 'w-1/2' },
+  { title: 'w-5/12', artist: 'w-1/4' },
+  { title: 'w-7/12', artist: 'w-2/5' },
+]
 
 watch(() => route.fullPath, () => {
   open.value = false
@@ -50,7 +59,7 @@ function focusSearch() {
 }
 
 function selectTrack(track) {
-  playbackQueue.value = suggestions.value
+  playerStore.setQueue(suggestions.value)
   open.value = false
   query.value = ''
   searchInput.value?.blur()
@@ -120,10 +129,23 @@ defineExpose({ focus: focusSearch })
         </div>
 
         <div v-show="term" class="border-t border-divider p-1">
-          <p v-if="loading" role="status" class="flex items-center gap-2 p-3 text-sm text-muted">
-            <LoaderCircle :size="17" class="shrink-0 motion-safe:animate-spin" aria-hidden="true" />
-            Загрузка…
-          </p>
+          <div v-if="loading" aria-busy="true" class="max-h-[min(48dvh,370px)] overflow-hidden">
+            <p role="status" class="sr-only">Поиск треков…</p>
+            <div v-for="(row, index) in skeletonRows" :key="index" aria-hidden="true"
+                 class="flex min-w-0 items-center rounded-lg px-2">
+              <div class="flex min-w-0 flex-1 items-center gap-3 py-2">
+                <div class="size-[46px] shrink-0 rounded-md bg-white/[0.08] motion-safe:animate-pulse" />
+                <div class="min-w-0 flex-1 space-y-1.5">
+                  <div class="h-3.5 rounded bg-white/12 motion-safe:animate-pulse" :class="row.title" />
+                  <div class="h-3 rounded bg-white/[0.07] motion-safe:animate-pulse" :class="row.artist" />
+                </div>
+                <div class="h-3 w-8 shrink-0 rounded bg-white/[0.07] motion-safe:animate-pulse" />
+              </div>
+              <div class="ml-1 grid size-11 shrink-0 place-items-center">
+                <div class="size-4 rounded-full bg-white/[0.07] motion-safe:animate-pulse" />
+              </div>
+            </div>
+          </div>
           <RequestState v-else :error="error" @retry="retrySuggestions">
             <p v-if="!suggestions.length && term" class="p-3 text-sm text-muted" role="status">Ничего не найдено</p>
           </RequestState>

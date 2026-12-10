@@ -10,10 +10,14 @@ defineEmits(['retry'])
 </script>
 
 <template>
-  <p v-if="loading" role="status" class="flex items-center gap-3 rounded-xl border border-divider bg-surface p-4 text-muted">
-    <LoaderCircle :size="20" class="shrink-0 motion-safe:animate-spin" aria-hidden="true" />
-    Загрузка…
-  </p>
+  <template v-if="loading">
+    <slot name="loading">
+      <p role="status" class="flex items-center gap-3 rounded-xl border border-divider bg-surface p-4 text-muted">
+        <LoaderCircle :size="20" class="shrink-0 motion-safe:animate-spin" aria-hidden="true" />
+        Загрузка…
+      </p>
+    </slot>
+  </template>
   <div v-else-if="error" class="grid justify-items-start gap-3 rounded-xl border border-divider bg-surface p-4">
     <p role="alert" class="flex items-center gap-3">
       <CircleAlert :size="20" class="shrink-0 text-muted" aria-hidden="true" />
